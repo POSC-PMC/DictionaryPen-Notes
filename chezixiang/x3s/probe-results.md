@@ -36,6 +36,8 @@ file /usr/bin/miniapp /usr/bin/miniapp_cli
 
 缺少 `file`/`readelf` 时，可将目标 ELF 的副本带回 PC 核对。不要仅因为 `/lib32` 存在就编译 ARM32 小程序扩展。
 
+本机还观察到 `/lib32/libc-2.23.so`、`libstdc++.so.6.0.22`；原 AArch64 宿主映射的是 glibc 2.29 与 `libstdc++.so.6.0.28`。库文件名只是线索，最终仍需核对 ELF、符号版本和实际加载路径。
+
 ## 显示、输入和外设
 
 | 类别 | 已发现 | 尚未证明 |
@@ -81,6 +83,8 @@ cat /sys/class/power_supply/battery/capacity
 原厂监督链观察到 `S50-app-launcher → guardian_run → runDictPen → miniapp`。`runDictPen` 设置工作目录和库搜索路径，轮换日志，调用分区切换脚本，并记录崩溃次数。**直接杀宿主再重启可能触发监督器和崩溃计数；尚无受控重启接入验收。** `/etc/init.d/miniapp` 本机是 ELF，不是可直接按文本编辑的脚本。
 
 正常宿主的库搜索路径含 `/oem/YoudaoDictPen/output/libs` 和 `/lib32`。独立 AArch64 探针曾因缺少 `libyddal_base_log.so` 不能启动；给该探针单独设置正确 AArch64 库目录后启动成功。不要修改系统全局 `LD_LIBRARY_PATH`，也不要设置全局 `LD_PRELOAD`。
+
+宿主映射中还看到了 libcurl 4.5.0、OpenSSL 1.1、GStreamer 1.14、FFmpeg 的 avcodec 58/avformat 58/avutil 56、libasound 2.0.0、libdrm 2.4.0、RGA 2.0.0、Rockchip MPP、Wayland、DBus、ubus/ubox 和 Youdao HAL/设备服务库。它们是扩充探测的候选依赖，不代表相应 JS API、硬件、权限或应用调用已经可用。
 
 ## 内核与替代方案探测
 
