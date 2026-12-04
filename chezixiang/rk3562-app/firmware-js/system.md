@@ -45,9 +45,9 @@
 | 模块 | 接口 |
 |---|---|
 | `nav` | 上游页面导航模块，提供跨页/跨 app 导航。固件页面桥有 `$falcon.navTo`。裸模块、旧桥和页面场景的可用性须分别验证 |
-| `am` | 上游文档含 `getTopApp()`、`moveToBack(appId?)`、`hide(appId?)`、`closeApp(appId?,forceFinish?)`、`hasWindowFocus()`、`isAttachedToWindow()`、`on('topApp'|'windowAttachState', cb)`。固件内置 `$am` 作为底层桥 |
+| `am` | 上游文档含 `getTopApp()`、`moveToBack(appId?)`、`hide(appId?)`、`closeApp(appId?,forceFinish?)`、`hasWindowFocus()`、`isAttachedToWindow()`、`on('topApp'\|'windowAttachState', cb)`。固件内置 `$am` 作为底层桥 |
 | `pm` | `getPackageInfo(appId)`、`getInstalledPackages()`、`installPackage(path,cb?)`、`removePackage(appId,cb?)`、`on('package',cb)`、`off(token)`、`SUCCESS`。离线另见 `getPackagesByCategory`、`getSecondInstalledPackages`，两个接口的参数和返回待核对。常见应用信息字段包括 `appid`、`name`、`version`、`icon`、`installPath`、`flag` |
-| `updater` | `getUpdateInfo(appid,cb?)`、`startDownload(appid,cb?)`、`installUpdate(appid,cb?)`、`isReady()`、`on('ready'|'updateInfo',cb)`。事件携带 `event` 和 `info`，其中可含 `status`、`checkResult`、`appid`、`downloadPercent` |
+| `updater` | `getUpdateInfo(appid,cb?)`、`startDownload(appid,cb?)`、`installUpdate(appid,cb?)`、`isReady()`、`on('ready'\|'updateInfo',cb)`。事件携带 `event` 和 `info`，其中可含 `status`、`checkResult`、`appid`、`downloadPercent` |
 | `miniapp` | 默认导出对象提供 `topApp`、`dataDir`、`appid`、`appDir` 四个 getter。对应原生处理函数为 `getTopApp`、`getDataDir`、`getAppid`、`getAppDir`。`topApp` 表示前台，`appid` 关联模块的应用上下文 |
 | `process` | 固件单独注册。原生可见 `exec`，子进程类可见 `pid`、`kill`、`signalCode`、`exitCode`、`killed`。这些操作可能创建或终止真实进程，不能拿来验证模块可用性。容器全局 `process.env` 仅覆盖其实际定义的字段 |
 | `$input`、`nvue`、`$service_proxy` | 固件内部模块，供输入、渲染、服务的框架桥使用。原生注册得到的导出名称可用于诊断，普通小程序的调用契约待证 |
