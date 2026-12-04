@@ -84,7 +84,7 @@ cat /sys/class/power_supply/battery/capacity
 
 正常宿主的库搜索路径含 `/oem/YoudaoDictPen/output/libs` 和 `/lib32`。独立 AArch64 探针曾因缺少 `libyddal_base_log.so` 不能启动；给该探针单独设置正确 AArch64 库目录后启动成功。不要修改系统全局 `LD_LIBRARY_PATH`，也不要设置全局 `LD_PRELOAD`。
 
-宿主映射中还看到了 libcurl 4.5.0、OpenSSL 1.1、GStreamer 1.14、FFmpeg 的 avcodec 58/avformat 58/avutil 56、libasound 2.0.0、libdrm 2.4.0、RGA 2.0.0、Rockchip MPP、Wayland、DBus、ubus/ubox 和 Youdao HAL/设备服务库。它们是扩充探测的候选依赖，不代表相应 JS API、硬件、权限或应用调用已经可用。
+宿主映射中还看到了 `libcurl.so.4.5.0`、`libssl.so.1.1`、`libgstreamer-1.0.so.0.1404.0`、`libavcodec.so.58.35.100`、`libavformat.so.58.20.100`、`libavutil.so.56.22.100`、`libasound.so.2.0.0`、`libdrm.so.2.4.0`、`librga.so.2.0.0`、`librockchip_mpp.so.0`，以及 Wayland、DBus、ubus/ubox 和 Youdao HAL/设备服务库。这里记录的是库文件名，不据此推导上游软件发行版本。它们是扩充探测的候选依赖，不代表相应 JS API、硬件、权限或应用调用已经可用。
 
 ## 内核与替代方案探测
 
