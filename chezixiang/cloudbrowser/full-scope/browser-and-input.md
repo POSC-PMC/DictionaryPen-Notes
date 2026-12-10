@@ -65,3 +65,11 @@ UA、UA Client Hints、站点缩放与 Screen API 都会影响首请求、首脚
 **经验**：move 可以在约束下合并，接触边界和文本提交不能任意丢弃或自动重发。取消键盘后旧焦点结果不得重新打开输入；暂停/取景调整期间不能点击旧坐标。字符输入要核对 UTF-8 帧长度，不能只按 JS 字符数衡量 IPC 大小。
 
 核对入口：`input-command.js`、`input-dispatcher.js`、`browser-touch-actor.js`、`native-menu-touch.js`、`browser-text-input.js`、`computer-keys.js` 和设备输入会话。纯模拟通过只证明约束逻辑，手指到画面的时延需独立测量。
+
+## 9. 保存站点偏好成功，不等于当前浏览节点已经应用
+
+个人偏好 revision 与官方规则 catalog revision 是两种版本。当前保存必须核对个人 revision；新版请求提供官方版本时再核对 catalog，保留旧请求的兼容边界。中央先保存，再按当前 owner/generation 同步；同步失败可返回 pending，而不是撤销已保存事实。
+
+**经验**：不能用最后写入覆盖另一页面的新设置，也不能把数据库保存成功显示成所有活动页面已刷新。发布官方规则不自动重载运行网页；区分待同步、需重连和显式 apply。偏好分块上传还要绑定 owner、顺序、总长度和有效期；相同索引/相同内容可重试，乱序或不同内容不应覆盖。
+
+核对入口：`control/browser-preferences-service.js`、`browser-preferences-sync.js`、`browser-preference-uploads.js`、`browser-rule-catalog-service.js`、`browser-site-rules.js` 及偏好/规则 HTTP 测试。旧客户端未提供 catalog 版本时，不能宣称它也拥有同样的双版本冲突保护。

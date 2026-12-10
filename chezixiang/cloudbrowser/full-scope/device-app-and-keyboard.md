@@ -58,7 +58,7 @@ RK、CVI、RV1106 有不同 ABI、显示、解码、音频和键盘能力。项�
 
 **经验**：缺失配置、错误响应、读失败与用户明确关闭不是同一值。关系到扬声器/隐私的开关不能因读取错误默认为放开。保存重要记录后读回确认；频繁显示状态放内存，不把轮询文件当通用响应式通道。
 
-核对入口：`falcon-storage.js`、`native/src/Storage/KeyValueStore.cpp`、`audio-output-policy.js`、存储/音频输出测试。持久化写操作仍须退出应用、备份和恢复方案。
+核对入口：`falcon-storage.js`、`native/src/Storage/KeyValueStore.cpp`、`audio-output-policy.js`、存储/音频输出测试。**人工或应用外直接改写 storage 文件前**应退出应用并备份；正常应用内存储 API 写入遵循自身并发/持久化契约，不要求每次退出应用。
 
 ## 8. 条款、年龄类别和启动技巧也是版本化契约
 
