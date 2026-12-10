@@ -41,7 +41,7 @@
 
 | 文档 | 范围与验证边界 |
 |---|---|
-| [`cloudbrowser/README.md`](cloudbrowser/README.md) | CloudBroswer 脱敏经验：ABI/几何适配、触控与键盘、低配合成与性能、构建和恢复；源码静态核对及主机离线测试，历史记录单独标识，本轮未进行真机或生产操作 |
+| [`cloudbrowser/README.md`](cloudbrowser/README.md) | CloudBroswer 非代码工程经验：保留设备侧 13 主题，另补全范围架构、浏览器/媒体、安全、集群/资料、产品/管理端和运维；全文件归属与实际验证分开，无本轮真机或生产操作 |
 
 ## 一句话总结这台机器的脾气
 

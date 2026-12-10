@@ -23,7 +23,7 @@
 | [`chezixiang/`](chezixiang) | 有道 Y02（RK3562，aarch64 + glibc 2.36）：设备能力探测方法、内核模块 inline hook、Falcon 小程序实战 |
 | [`chezixiang/x3s`](chezixiang/x3s/) | 有道 X3s 国行标准版（RK3566，aarch64 + glibc 2.29）：SKU、硬件与运行时探测、SDK、内核 ABI/崩溃复盘、PM 实测和生产覆盖边界 |
 | [`chezixiang/s7p`](chezixiang/s7p/) | 有道 S7P 国行 Plus（SKU `OVERHEAD_Y08_SKU_CHN_PLUS`，固件 4.23.0）：ARMHF/glibc 2.33 真机取证、Thumb-2 PREEMPT 内核边界、静态构建和未完成验收 |
-| [`chezixiang/cloudbrowser`](chezixiang/cloudbrowser/) | CloudBroswer 脱敏工程经验：ABI/屏幕适配、触控与键盘生命周期、合成性能、有界诊断、构建与回滚；区分静态核对、离线测试和历史自述，无本轮真机验收 |
+| [`chezixiang/cloudbrowser`](chezixiang/cloudbrowser/) | CloudBroswer 全范围非代码工程经验：设备/浏览器/媒体、安全、集群与存储、支付/隐私/管理端、构建安装与运维；附全文件归属及历史/验证边界，不代表逐行或真机全量验收 |
 | [`wanfeng74/全平台`](wanfeng74/全平台) | 跨机型（Y18/CV1813、Y02-1/RK3562、CoCo-1826、x6pro）全链路开发经验总结：机型代际差异、构建打包、UI/CSS 边界、屏幕适配、渲染性能、原生扩展与多平台发布、排障总表 |
 
 ## 写笔记的口径
