@@ -570,7 +570,7 @@ adb push dist\<appid>.<ver>-rk.amr /data/tmp.amr
 adb shell miniapp_cli install /data/tmp.amr
 adb shell miniapp_cli start <appid>
 adb shell miniapp_cli capture /tmp/screen.png && adb pull /tmp/screen.png shot.png
-adb shell miniapp_cli uninstall <appid>
+# 卸载会清应用数据；不作为换库的默认步骤，须另有备份与重装授权。
 
 # ---------- adb 保活 / 唤醒 ----------
 Start-Job { & 'D:\PROJECT2\_tools\adb-keepalive.ps1' }

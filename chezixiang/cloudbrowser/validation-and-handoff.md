@@ -2,6 +2,17 @@
 
 > 本页保留首轮 13 主题的交付与验证记录，不等于整个 CloudBroswer 已被全量整理或验证。后续全范围补齐、扩展公开授权及完整覆盖边界见 [全范围索引](full-scope/README.md)；新一轮实际测试/审查以对应文档 PR 和本地 handoff 为准，不能沿用下表的首轮数字替代。
 
+## 2026-12-12 增量修订计划与审查单
+
+本轮基线为 Notes `e58236f2`、来源源码 `3b0b4910`。沿用现有 13 主题与全范围章节，只补可迁移反例、SDK/skill 落地验证和旧结论的适用边界，不重新整理项目全貌。
+
+- [x] 定向核对页面卸载后的等待、系统键盘完成时序、UTF-8 错误处理和原生模块取消排队，分别记录源码事实与迁移建议。
+- [x] 收窄旧文中 `-c` 的绝对禁令和换原生库必须卸载的通则，保留原项目/固件的历史现象。
+- [x] 补充 SDK 与三端 skill 的一致性检查、行为验证方法；只记录实际执行的检查，不继承来源项目历史测试数字。
+- [x] 检查相对链接、文档差异、证据路径和敏感信息，并在本页留下独立的本轮交接记录。
+
+本轮不构建、安装、发布应用，也不执行设备或生产操作。新增文档贡献按 CC BY 4.0，若另有新增代码贡献则按 MIT；这不替其他作者或私有/第三方来源重新授权，也不改变其原有权利。
+
 ## 本次交付
 
 增加 [主文档](README.md) 和 [速查卡](quick-reference.md)，并补充仓库及作者目录索引。仅归档脱敏经验，不改变任何应用/SDK/部署代码，不携带私有来源链接或生成产物。
@@ -55,3 +66,26 @@
 - **源码演进时**：更新结论的适用边界，不把旧媒体协议、旧固定 plane、旧键盘故障或旧构建开关当当前事实。
 - **回滚**：本次是独立文档变更，撤销对应文档提交即可；不需要安装包、设备重置、storage 恢复或服务重启。PR 未合并时关闭 PR 即可阻止进入主分支。
 - **尚待完成**：目标设备上的 ABI/渲染验证、键盘真实确认/取消、触控四角和连续滑动、前后台与重复退出进入、音视频恢复、弱网、长期稳定性及功耗测量。应另行取得设备/生产操作授权后开展，不属于本次归档。
+
+## 2026-12-12 增量修订交接
+
+**固定对象**：Notes 基线 `e58236f2cd6ebf6998a5cee203214f7051bbe6b4`；来源快照 `3b0b49107cb07908fecbc6358c96a5bde0076746`。本节独立记录本轮增量；上方首轮 145 项主机测试以及来源历史发布数字均不作为本轮执行结果。
+
+| 本轮新增/澄清结论 | 来源相对路径与符号（S，非运行记录） |
+|---|---|
+| 页面 timer 清理后 `sleep` 可能悬挂；取消必须结算等待 | `device/src/base-page.js` 的 `ResourcePage.sleep/release`、`BasePage.onUnload`；正例为 `installer/src/services/installer-controller.js` 的 `sleep/invalidate` 及 `device/src/services/browser-view-session.js` 的 `_clearTimer` |
+| 系统键盘先离信号栈、清身份/关 native，再分发业务结果 | `device/src/services/text-input-session.js` 的 `forward/closeSystemTextEdit` |
+| 逐字节字符转换不是 UTF-8 解码，大响应也有实参规模边界 | `device/src/services/cloud-api.js` 的 `decodeBody` |
+| 同模块 Promise 的取消可能在 FIFO 中等待耗时工作 | `native/iot-miniapp-sdk/include/jqutil_v2/JQAsyncSchedule.h`、对应 `src/jqutil_v2/JQAsyncSchedule.cpp` 和 `JQNamedThread.cpp`；`native/src/JSAPI.cpp`、`native/src/PhotoLibrary/JSPhotoLibrary.cpp` 的导出与默认调度关系 |
+| `-c` 与换库处理需要限定项目/编译链，卸载不是默认步骤 | `scripts/build-device-target.mjs`、`scripts/build-installer-target.mjs`、`build-tools/falcon/README.md`；安装器 `run` 和 `native/src/AppUpdater/`；旧文历史现象保留 |
+| 更新签名不能从 RSA 字符串或 TLS 证书反推 | `server/src/update/release-manifest.js` 的 `loadEd25519PrivateKey/signReleaseManifest`；`native/src/AppUpdater/AppUpdateCore.cpp` 的 Ed25519 公钥验签 |
+
+**落点与维护**：反例和正例补在 [设备应用与键盘](full-scope/device-app-and-keyboard.md)、[媒体与原生层](full-scope/media-and-native.md)，SDK/三端 skill 的行为与散列校验方法补在 [历史与测试](full-scope/history-and-testing.md)。同步收窄 Y02 应用笔记/速查及跨平台总结/源笔记的旧强断言。沿用原 14 篇 CloudBroswer 文档，不新增重复总览，也不搬运私有实现、业务配置或生产数据。
+
+**本轮 Notes 检查**：对 CloudBroswer 现有 14 篇、两级索引及本轮修改的旧文共 22 份 Markdown，检查 91 个本地相对链接及其锚点，未发现失效目标；明确写出的来源文件路径均可定位。`git diff --check` 通过，新增行未发现连接 URL、IP、个人绝对路径、凭据赋值或私钥；本轮只修改人工维护的 Markdown。
+
+**关联 SDK 验证（主线程执行，与来源项目分开）**：只读核对本轮 SDK 交接及本地测试/编译日志后，记录完整主机测试 197 项通过、0 失败、0 跳过，页面/媒体定向测试 39 项通过；两个修改模块使用 Node 18.20.8 与真实 Falcon QuickJS 2020-07-05、`bigNum=false` 编译成功。类型检查与编译由主线程执行。这些结果不代表 CloudBroswer 源项目测试通过，也不证明字节码已在目标固件加载、反序列化或执行。三端 skill 的实际同步、提交/推送/PR 状态仍由主线程分别验证并交接。
+
+**本轮未执行**：来源项目测试、构建、签名、安装、发布或固件调度复现；没有设备/生产操作。SDK 主机测试和字节码编译不替代 IME、帧调度、渲染及再次进入/退出的真机验收。
+
+**许可与恢复**：本轮新增文档贡献按 CC BY 4.0；未新增代码。Notes 基线没有仓库级 LICENSE，本轮声明不替其他作者或私有/第三方来源重新授权。回退时仅撤销对应文档差异，无需设备、数据库或部署恢复；提交与 PR 由主线程串行处理，本地文档修改本身不等于已提交或已发布。
