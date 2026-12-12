@@ -13,7 +13,7 @@
 1. **这台机器不是 A6P 那一档**：RK3562 是 Cortex-A53 / aarch64 / **glibc 2.36**，不是 RV1106 的 ARMv7 + uClibc。A6P 的交叉编译产物拿来必然跑不起来。
 2. **KV（`storage`）有 ~1 MB 隐形硬上限**：`preferences.json` 超了就**整个引擎软重启**，且**没有任何 JS 报错**。这是本项目最贵的一次误判——排查很久才确认是存储写爆，不是代码 bug。
 3. **`fs.readFile` 遇 `\0` 截断**。二进制、或塞进字符串的 base64，读回来都是半截。必须走宿主 b64 通道。
-4. **构建绝不能加 `-c`**：terser 会破坏 Vue 运行时绑定，产物真机白屏，但本地 preview 完全正常。
+4. **旧工具链下 `-c` 曾使本项目真机白屏**：terser 压缩后的 Vue 运行时绑定异常，本地 preview 正常。此结论限定本文项目与编译链；不能推广成所有 Falcon 工程的压缩禁令（见第 3.1 节）。
 5. **`scroller` 子树有一整套反直觉限制**（第 4 节）。踩中任意一条，现象都是「点了没反应」——而本地 preview 看不出来。
 6. **真机调试靠抓帧不靠日志**：日志是稀疏文件、会轮转清空；`capture` 必须每次给**新路径**否则返回旧帧。
 7. **AI 最容易骗自己的地方是「测试全绿」**。本项目有过 21 套 Node 测试全绿、真机白屏的经历；也发生过真机好了、测试报红。根因多在 harness 而非产品（第 7 节）。
@@ -120,7 +120,9 @@ npm run build:device     # = verify-libs + patch-cli + cli.js -q -p
 |---|---|---|
 | `-p` | 产出二进制 `.bin` | 必需 |
 | `-q` | 静默 | — |
-| `-c` | 压缩 | **禁用**：terser 破坏 Vue 运行时绑定 → 真机白屏，preview 正常 |
+| `-c` | 压缩 | **本文旧项目基线禁用**：曾破坏 Vue 运行时绑定，真机白屏、preview 正常 |
+
+该现象不能升级为 Falcon 的永久禁令。CloudBroswer 来源快照 `3b0b4910` 的 `scripts/build-device-target.mjs` 与 `scripts/build-installer-target.mjs` 均使用 `-c -q -p`，维护编译链也明确保留这些参数；这是静态核对，不能替代目标固件验收。换编译链时固定 CLI/补丁/输入，比较依赖闭包与产物，再分别验证 preview 和真机。参见 [构建参数的适用边界](../cloudbrowser/full-scope/build-installer-operations.md#2-bundle-开关不是跨项目的永久禁令)。
 
 ### 3.2 交叉编译原生库（Windows 无 toolchain 方案）
 

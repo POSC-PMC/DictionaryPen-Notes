@@ -58,6 +58,8 @@ GPU 显示 broker、显示池、槽位分配与私有端口共同服务会话。
 
 核对入口：`MoonlightSoftReceiver.cpp`、RK receiver/player、`InputResult.hpp` 等输入结果桥接、`VideoProcess`、原生恢复/输入结果/信任测试。
 
+**Promise 不保证取消能抢先执行（S/R）**：来源快照随附 SDK 的 `JQAsyncSchedule` 默认按模块投递到 named-thread FIFO；`native/src/JSAPI.cpp` 把这些接口归入同一模块，`PhotoLibrary/JSPhotoLibrary.cpp` 的 image/upload/close/cancelScreenshot 等又都以 Promise 方法导出。未见该模块覆盖调度时，取消可能排在正在阻塞的工作之后，不能把 C++ 测试线程中可并发 close 当作 JSAPI 可及时取消的证据。迁移建议是使用短小、独立的取消标记通道，将耗时工作放入有界 worker，并让取消/控制路径与其隔离，再验证实际链接固件的调度和取消时延；本轮没有固件复现。默认调度与 FIFO 的核对入口为 `native/iot-miniapp-sdk/include/jqutil_v2/JQAsyncSchedule.h`、`native/iot-miniapp-sdk/src/jqutil_v2/JQAsyncSchedule.cpp`、`JQNamedThread.cpp`。
+
 ## 8. 静音、输出路由、后台音频是三个状态
 
 项目区分扬声器禁用策略、蓝牙/有线连接与选中路由、静音、视频暂停和后台播放。静音前移到解码输入，支持时才抑制上游编码；恢复不能播放积压旧音频。

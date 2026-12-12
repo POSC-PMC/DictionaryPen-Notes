@@ -5,7 +5,7 @@
 ## 构建 / 安装 / 启动
 
 ```bash
-npm run build:device                    # 绝不要加 -c
+npm run build:device                    # 本文旧项目/工具链基线不加 -c
 export MSYS_NO_PATHCONV=1               # Git Bash 下必须
 adb push x.amr /userdata/tmp.amr
 adb shell "miniapp_cli install /userdata/tmp.amr"
@@ -14,7 +14,7 @@ adb shell "miniapp_cli start <appid> index"
 
 | 症状 | 原因 |
 |---|---|
-| 真机白屏、preview 正常 | 构建加了 `-c`，terser 破坏 Vue 运行时绑定 |
+| 真机白屏、preview 正常 | 本文旧工具链曾出现 `-c` 压缩回归；先核对编译链和产物，不据此认定所有 Falcon 工程都禁用压缩 |
 | 装完行为没变 | 只 install 没 start |
 | `blocked by PM Guard: app denied` | `/userdata` 满 / 连续安装太频繁（不是要绕过的机制） |
 | 找不到 `store.js.bin` | 产物名带内容哈希，用 `ls store-*.js.bin` |

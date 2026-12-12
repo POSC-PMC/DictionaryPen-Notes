@@ -239,7 +239,7 @@ adb push <app>.amr /userdisk/Favorite/<appid>.amr
 adb shell miniapp_cli install /userdisk/Favorite/<appid>.amr
 adb shell miniapp_cli start <appid> index          # wins 侧不要写成 --index（见 §8）
 ```
-**覆盖安装同一 appid 不会重新解包 `libs/*.so`** —— 换了原生库必须先 `miniapp_cli uninstall <appid>` 再 install（`wifi-login/README.md:81-84`、`docs/project.md:82-90`，实测）。
+**历史样例曾出现覆盖安装后仍加载旧 `libs/*.so`**（`wifi-login/README.md:81-84`、`docs/project.md:82-90`）。这不证明所有固件覆盖安装都不解包，也不能作为换库先卸载的通则。先核对候选包、已安装版本、实际加载库的路径/哈希与更新器结果；卸载会清应用数据，仅在备份完成且明确授权重装后另行处理。CloudBroswer 的当前更新边界见 [构建、安装与运维](../../../chezixiang/cloudbrowser/full-scope/build-installer-operations.md)。
 
 ---
 
