@@ -1,5 +1,7 @@
 # X5P：与 X5 同构（含未验证边界）
 
+在本目录运行 `powershell -NoProfile -File .\build.ps1` 即可调用[共享 SDK](../x5/kit/README.md)。请同时检出相邻的 `x5/kit`，产物位于 `../x5/kit/dist/`。此入口构建已通过，真机验证仅覆盖 X5。
+
 ## 1. 结论
 
 用户现场确认：「**X5P 和 X5 一样**」。
