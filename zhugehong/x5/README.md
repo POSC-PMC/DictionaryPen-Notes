@@ -12,11 +12,11 @@
 |---|---|---|
 | 1 | 设备是 **CV1826**（`/proc/cpuinfo`: `Hardware: Cvitek cv182x`, `Revision: 1826`），armv7 hard-float，**glibc 2.23**，QuickJS **2020-07-05**，逻辑视口 **800×254**（`cfg.json`: 254×800 + `direction 270`） | 真机实测 |
 | 2 | 不装 Linux、不用 300 MB 的 buildroot 交叉工具链，用 **zig `-target arm-linux-gnueabihf.2.23`** 就能在 Windows 上编出 X5 能 `dlopen` 的原生模块；产物只要 `GLIBC_2.4` | 真机实测 |
-| 3 | 原生模块的唯一入口是 `.so` 导出的 `custom_init_jsapis()`，里面 `registerCModuleLoader("名字", loader)`；名字与 JS 里 `import ... from '名字'` 对应，和 `.so` 文件名无关 | 真机实测 |
-| 4 | 包内模块放 `.amr` 的 `libs/libjsapi_<name>.so`，宿主启动时自动 `dlopen`；`.amr` 的 `manifest.json` 里 `cert` 的 size/md5 必须与包内文件一致 | 真机实测 |
-| 5 | 页面 **必须 `setViewPort(800)`**。960×390 的设计搬到 X5 上会被缩放并裁掉底部（实测截图：塔防底部 HUD 消失） | 真机实测 |
-| 6 | 用 IoT miniapp SDK 的**类模块**（`JQModuleEnv`/`JQFunctionTemplate`）在 Windows 上做不出来：zig 用 libc++，宿主（GCC 7）用 libstdc++，`std::string` mangling 不同，上机即 `undefined symbol: _ZN6JQuick10ThreadPool…` | 真机实测（负结论） |
-| 7 | 同版本号重装**不覆盖**文件；改完必须升 `version` | 真机实测 |
+| 3 | 示例通过 `custom_init_jsapis` 注册 `x5demo`，页面使用同名模块的命名导入。没有单独验证库文件名可任意改变。 | 真机实测 |
+| 4 | `libs/libjsapi_x5demo.so` 入包，打包器自检三个 JS 的 size/md5；未做篡改包安装测试。 | 真机安装 / 离线校验 |
+| 5 | `setViewPort(800)` 和 800×254 根布局可完整显示本示例；其他设计宽度需按宽高比适配。 | 真机实测 |
+| 6 | 本次 Zig + libc++ 的 JQ 类模块加载失败，日志含 `undefined symbol`；检查到 STL 符号命名差异。不代表所有 Windows 工具链都不可行。 | 真机实测失败 / 原因推断 |
+| 7 | 本轮升级使用递增版本号；同版本重装行为未做对照实验。 | 未验证 |
 | 8 | X5P 与 X5 同构（用户口述），本机**未接 X5P**，全部 X5P 结论均未验证 | 未验证 |
 
 ## 2. 设备指纹（可复核命令）
@@ -113,8 +113,8 @@ verdict : PASS
 adb push dist\x5sdk-demo.amr /tmp/x5sdk.amr
 adb shell miniapp_cli install /tmp/x5sdk.amr     # {"appid":"…","ret":0}
 adb shell miniapp_cli start <appid> index          # 页面名不要带 -- 前缀
-adb shell miniapp_cli capture /tmp/shot-<新的时间戳>.png
-adb pull /tmp/shot-*.png .
+adb shell miniapp_cli capture /tmp/x5-run01.png  # 每次换新文件名
+adb pull /tmp/x5-run01.png .
 ```
 
 ## 4. 真机验证记录
@@ -126,14 +126,14 @@ adb pull /tmp/shot-*.png .
 | 截图 | `miniapp_cli capture /tmp/s4.png` | 800×254 PNG，21,939 字节 |
 | 画面内容 | 页面调用 `hello()` / `add(19,23)` | `hello from x5 native module`、`42`、`module loaded OK` |
 
-判定标准：**返回值正确 + 数值正确 + 页面渲染正常** 三项同时成立，才算“原生调用成立”。
-只拿到 `ret:0` 或一张图都不算（本机 `ret:0` 在未安装时也会返回）。
+判定标准：**返回值正确 + 数值正确 + 页面渲染正常**。本次失败与成功的启动都返回了 `ret:0`。
+
 
 ## 5. 800×254：为什么必须重设视口
 
 把 960×390、`this.setViewPort(960)` 的 3D 塔防装到 X5：顶部 HUD 正常，
 **底部生命值条被裁掉**（面板高度只够 800 宽缩放后的 ~325 中前 254）。
-改 `setViewPort(800)` + 800×254 样式表后同页面完整显示，且动画正常。
+另一个示例使用 `setViewPort(800)` + 800×254 样式后内容完整。两者不是同一页面的对照实验。
 
 | 位置 | 960×390 | X5 |
 |---|---|---|
@@ -142,7 +142,7 @@ adb pull /tmp/shot-*.png .
 | 根节点样式 | `width:960px; height:390px` | `width:800px; height:254px` |
 | 相机比例 | 2.46 | 3.15（更宽更扁） |
 
-## 6. L2 类模块为什么在 Windows 上做不出来（值得单独记一笔）
+## 6. 本次 L2 类模块加载失败的分析
 
 照 IoT SDK 写 `JQModuleEnv`/`JQFunctionTemplate` 的类模块，打包上机后日志：
 
@@ -158,8 +158,8 @@ ReferenceError: could not load module filename 'x5class'
 宿主的（GCC/libstdc++）: …map…NSt7__cxx1112basic_string…
 ```
 
-即 **libc++ 与 libstdc++ 的 ABI 分歧**，不是版本高低问题，改链接参数无解。
-L2 必须在 Linux/CI 上用 GCC（buildroot armv7 glibc 2018.11）编，
+**推断**：libc++ 与 libstdc++ 的 STL ABI 差异可能导致符号无法解析；仍需逐项比对宿主导出。
+可尝试在 Linux/CI 上用匹配宿主 ABI 的 GCC 交叉工具链重编（本轮未验证），
 参考本仓 `chezixiang/x3s` 与 `chezixiang/s7p` 里同一条“Zig 目标 + QuickJS 头”的路线；
 本机 `G:\toolchains\…2018.11-1\bin` 里的 gcc/g++ 是 **0 字节**（Linux 工具链在 Windows
 解压后符号链接丢失），`readelf` 也是 Linux ELF，这也是走 zig 的直接原因。
@@ -172,7 +172,7 @@ L2 必须在 Linux/CI 上用 GCC（buildroot armv7 glibc 2018.11）编，
 | 现象 | 原因 | 处置 |
 |---|---|---|
 | `SyntaxError: Could not find export 'default' in module 'x5demo'` | 页面 `import mod from 'x5demo'`，模块没导出 `default` | 用命名导入 `import { hello } from 'x5demo'`，或模块补 `default` 导出 |
-| 装完没变化 | 同 version 重装不覆盖 | 升 `version` |
+| 装完没变化 | 可能仍是旧版本 | 对照安装目录中 manifest 和文件内容，再升版本复测 |
 | 截图恒 ~1436 字节 | 空帧（应用没起来/import 崩） | 先看 `YD_PEN_APP.log`，别猜屏幕 |
 | 直接跑 `/usr/bin/miniapp` 报 `libyddal_base_log.so` 找不到 | 宿主只能由守护拉起 | 一律走 `miniapp_cli` |
 | `adb shell 'ps \| grep "a\|b"'` 报错/命令被拆 | 双层引号被本地 shell 吃掉 | 本地过滤，或把脚本 push 上去跑 |
@@ -187,7 +187,7 @@ L2 必须在 Linux/CI 上用 GCC（buildroot armv7 glibc 2018.11）编，
 | L1 原生模块（编 → 装 → 加载 → 返回值 → 截图） | 真机实测 |
 | `.amr` 手工打包 + cert 校验 + install/start/capture 闭环 | 真机实测 |
 | `setViewPort(800)` 与 800×254 布局 | 真机实测 |
-| L2 类模块 | 真机实测**失败**（libc++/libstdc++ ABI 分歧），解在 Linux/CI |
+| L2 类模块 | 上机加载失败，未验证替代工具链 |
 | X5P | **未验证**（无设备，同构结论来自用户口述） |
 | 触摸坐标标定（`tp_direction 270 / tp_xoffset 113`） | 未验证 |
 | 零售 SKU / 固件营销版本号 | 未采集（只有内核 tag 与 Buildroot 2021.05-rc3） |
