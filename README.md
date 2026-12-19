@@ -26,6 +26,8 @@
 | [`chezixiang/cloudbrowser`](chezixiang/cloudbrowser/) | CloudBroswer 全范围非代码工程经验：设备/浏览器/媒体、安全、集群与存储、支付/隐私/管理端、构建安装与运维；附全文件归属及历史/验证边界，不代表逐行或真机全量验收 |
 | [`wanfeng74/全平台`](wanfeng74/全平台) | 跨机型（Y18/CV1813、Y02-1/RK3562、CoCo-1826、x6pro）全链路开发经验总结：机型代际差异、构建打包、UI/CSS 边界、屏幕适配、渲染性能、原生扩展与多平台发布、排障总表 |
 | [`HuaYuCastle/YDX7P`](HuaYuCastle/YDX7P) | YDX7P Falcon miniapp 应用开发踩坑总汇：布局/CSS、构建部署、网络协议、真机调试，以及小笔AI / Castle 天气 / PenMail 三应用共 66 条现象与修法 |
+| [`zhugehong/x5`](zhugehong/x5/) | 有道 X5（CV1826，armv7 hard-float + glibc 2.23，逻辑 800×254）：从真机取证到**生成一份可用的原生模块/小程序 SDK**——zig 交叉构建、ABI 闸门、`.amr` 打包装机、原生调用的真机验证与 libc++/libstdc++ 负结论 |
+| [`zhugehong/x5p`](zhugehong/x5p/) | 有道 X5P：与 X5 同构（用户口述）、复用同一份产物；本机未接设备，只记录指纹待核项与未验证边界 |
 
 ## 写笔记的口径
 
@@ -61,3 +63,4 @@ PR 里请说明：机型、固件版本、哪些结论真机验证过、哪些�
 | X3s 国行标准版 | RK3566 | aarch64 / **glibc 2.29** | 480×800 面板，逻辑 800×254（direction 270） | SKU `OVERHEAD_X3S_SKU_CHN_STD`，固件 3.4.5，QuickJS 2020-07-05，设备另有 32 位兼容库 |
 | S7P 国行 Plus | 设备树标识 `Cv1826` / `cv181x` | ARMv7 hard-float / **glibc 2.33** | 本轮未测 | SKU `OVERHEAD_Y08_SKU_CHN_PLUS`，固件 4.23.0；内核 5.10.4、Thumb-2 + PREEMPT；只读取证和离线构建，不代表候选已真机运行 |
 | YDX7P | `<待补：真机读取结果>` | `<待补：架构/libc>` | 936×280 逻辑横屏（viewPort 270°） | Falcon miniapp；系统分区 EROFS 只读；Node 16/18/20 构建；禁 `vh/vw/rgba`，动效限 `transform/opacity`；同版本 amr 必须先 uninstall 再 install |
+| X5（X5P 待核） | Cvitek cv182x（`Revision: 1826`） | ARMv7 hard-float / **glibc 2.23**（libstdc++ 6.0.22 / `GLIBCXX_3.4.22`） | 254×800 面板，逻辑 **800×254**（`direction 270`） | 示例原生库放包内 `libs/`；实测 `setViewPort(800)`，960×390 设计会被裁底；原生模块用 zig `arm-linux-gnueabihf.2.23` 可直出（实测只要 `GLIBC_2.4`）；`/userdata` 仅 124 MB；X5P 未接真机 |
